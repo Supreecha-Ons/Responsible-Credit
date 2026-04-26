@@ -18,9 +18,9 @@ Deployment target:
 - Render Blueprint via `render.yaml`
 - The API and dashboard are configured as separate Docker web services
 
-## Why This Fits An AI Engineer Role
+## Practice cases for AI Engineer
 
-| Job Signal | Project Evidence |
+| Skill used | Project Evidence |
 |---|---|
 | Artificial Intelligence | Trains and serves supervised ML classifiers |
 | Predictive Analytics | Credit-risk probability, decision bands, and threshold tradeoffs |
