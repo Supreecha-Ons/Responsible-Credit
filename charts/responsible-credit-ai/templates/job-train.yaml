@@ -1,0 +1,62 @@
+{{- if .Values.trainingJob.enabled }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "responsible-credit-ai.trainingJobName" . }}
+  labels:
+    {{- include "responsible-credit-ai.labels" . | nindent 4 }}
+    app.kubernetes.io/component: training
+  {{- if .Values.trainingJob.useHelmHook }}
+  annotations:
+    "helm.sh/hook": post-install,post-upgrade
+    "helm.sh/hook-weight": "5"
+    "helm.sh/hook-delete-policy": before-hook-creation
+  {{- end }}
+spec:
+  backoffLimit: {{ .Values.trainingJob.backoffLimit }}
+  ttlSecondsAfterFinished: {{ .Values.trainingJob.ttlSecondsAfterFinished }}
+  template:
+    metadata:
+      labels:
+        {{- include "responsible-credit-ai.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: training
+    spec:
+      restartPolicy: Never
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: train
+          image: "{{ .Values.api.image.repository }}:{{ .Values.api.image.tag }}"
+          imagePullPolicy: {{ .Values.api.image.pullPolicy }}
+          command:
+            - python
+            - -m
+            - responsible_credit_ai.training
+          envFrom:
+            - configMapRef:
+                name: {{ include "responsible-credit-ai.fullname" . }}-config
+          resources:
+            {{- toYaml .Values.trainingJob.resources | nindent 12 }}
+          securityContext:
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+          volumeMounts:
+            - name: artifacts
+              mountPath: /app/artifacts
+            - name: data
+              mountPath: /app/data
+      volumes:
+        - name: artifacts
+          {{- if .Values.persistence.enabled }}
+          persistentVolumeClaim:
+            claimName: {{ include "responsible-credit-ai.artifactsPvcName" . }}
+          {{- else }}
+          emptyDir: {}
+          {{- end }}
+        - name: data
+          {{- if .Values.persistence.enabled }}
+          persistentVolumeClaim:
+            claimName: {{ include "responsible-credit-ai.dataPvcName" . }}
+          {{- else }}
+          emptyDir: {}
+          {{- end }}
+{{- end }}

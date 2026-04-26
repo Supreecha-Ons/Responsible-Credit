@@ -1,0 +1,107 @@
+nameOverride: ""
+fullnameOverride: ""
+
+api:
+  image:
+    repository: responsible-credit-ai-api
+    tag: local
+    pullPolicy: IfNotPresent
+  replicas: 1
+  service:
+    port: 8000
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+  autoscaling:
+    enabled: true
+    minReplicas: 1
+    maxReplicas: 3
+    targetCPUUtilizationPercentage: 70
+
+dashboard:
+  image:
+    repository: responsible-credit-ai-dashboard
+    tag: local
+    pullPolicy: IfNotPresent
+  replicas: 1
+  service:
+    port: 8501
+  resources:
+    requests:
+      cpu: 150m
+      memory: 384Mi
+    limits:
+      cpu: 750m
+      memory: 768Mi
+
+config:
+  rootPath: /app
+  databasePath: /app/data/app.db
+
+persistence:
+  enabled: true
+  artifacts:
+    size: 1Gi
+    accessModes:
+      - ReadWriteOnce
+  data:
+    size: 1Gi
+    accessModes:
+      - ReadWriteOnce
+
+trainingJob:
+  enabled: true
+  useHelmHook: true
+  backoffLimit: 1
+  ttlSecondsAfterFinished: 3600
+  resources:
+    requests:
+      cpu: 500m
+      memory: 1Gi
+    limits:
+      cpu: "2"
+      memory: 2Gi
+
+trainingCronJob:
+  enabled: false
+  schedule: "0 2 * * 0"
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 2
+
+gateway:
+  enabled: true
+  parentRef:
+    name: traefik-gateway
+    namespace: traefik
+    sectionName: web
+  hosts:
+    api: api.127.0.0.1.nip.io
+    dashboard: dashboard.127.0.0.1.nip.io
+
+monitoring:
+  serviceMonitor:
+    enabled: true
+    interval: 30s
+    scrapeTimeout: 10s
+    additionalLabels:
+      release: monitoring
+  grafanaDashboard:
+    enabled: true
+    labels:
+      grafana_dashboard: "1"
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL

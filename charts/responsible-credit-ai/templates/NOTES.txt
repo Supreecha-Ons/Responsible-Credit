@@ -1,0 +1,10 @@
+Responsible Credit AI is deployed.
+
+Gateway routes:
+  API:       http://{{ .Values.gateway.hosts.api }}:8080
+  Dashboard: http://{{ .Values.gateway.hosts.dashboard }}:8080
+
+Useful commands:
+  kubectl get pods -n {{ .Release.Namespace }}
+  kubectl get httproute -n {{ .Release.Namespace }}
+  kubectl logs job/{{ include "responsible-credit-ai.trainingJobName" . }} -n {{ .Release.Namespace }}

@@ -1,0 +1,60 @@
+{{- if .Values.trainingCronJob.enabled }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "responsible-credit-ai.fullname" . }}-retrain
+  labels:
+    {{- include "responsible-credit-ai.labels" . | nindent 4 }}
+    app.kubernetes.io/component: retraining
+spec:
+  schedule: {{ .Values.trainingCronJob.schedule | quote }}
+  successfulJobsHistoryLimit: {{ .Values.trainingCronJob.successfulJobsHistoryLimit }}
+  failedJobsHistoryLimit: {{ .Values.trainingCronJob.failedJobsHistoryLimit }}
+  jobTemplate:
+    spec:
+      backoffLimit: {{ .Values.trainingJob.backoffLimit }}
+      template:
+        metadata:
+          labels:
+            {{- include "responsible-credit-ai.selectorLabels" . | nindent 12 }}
+            app.kubernetes.io/component: retraining
+        spec:
+          restartPolicy: Never
+          securityContext:
+            {{- toYaml .Values.podSecurityContext | nindent 12 }}
+          containers:
+            - name: retrain
+              image: "{{ .Values.api.image.repository }}:{{ .Values.api.image.tag }}"
+              imagePullPolicy: {{ .Values.api.image.pullPolicy }}
+              command:
+                - python
+                - -m
+                - responsible_credit_ai.training
+              envFrom:
+                - configMapRef:
+                    name: {{ include "responsible-credit-ai.fullname" . }}-config
+              resources:
+                {{- toYaml .Values.trainingJob.resources | nindent 16 }}
+              securityContext:
+                {{- toYaml .Values.containerSecurityContext | nindent 16 }}
+              volumeMounts:
+                - name: artifacts
+                  mountPath: /app/artifacts
+                - name: data
+                  mountPath: /app/data
+          volumes:
+            - name: artifacts
+              {{- if .Values.persistence.enabled }}
+              persistentVolumeClaim:
+                claimName: {{ include "responsible-credit-ai.artifactsPvcName" . }}
+              {{- else }}
+              emptyDir: {}
+              {{- end }}
+            - name: data
+              {{- if .Values.persistence.enabled }}
+              persistentVolumeClaim:
+                claimName: {{ include "responsible-credit-ai.dataPvcName" . }}
+              {{- else }}
+              emptyDir: {}
+              {{- end }}
+{{- end }}

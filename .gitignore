@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.env
+artifacts/*.joblib
+artifacts/*.json
+data/raw/*.asc
+data/raw/*.zip
+data/raw/*.txt
+data/*.db
+data/*.db-*
+*.log
+rendered.yaml
+.streamlit/secrets.toml

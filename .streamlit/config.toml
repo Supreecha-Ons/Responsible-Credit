@@ -1,0 +1,15 @@
+[theme]
+base = "dark"
+primaryColor = "#615fff"
+backgroundColor = "#1d293d"
+secondaryBackgroundColor = "#0f172b"
+textColor = "#e2e8f0"
+font = "'Space Grotesk':https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap"
+baseFontSize = 14
+baseFontWeight = 300
+headingFont = "Space Grotesk"
+headingFontWeights = [300, 400, 400, 300, 300, 300]
+headingFontSizes = ["2.5rem", "1.5rem", "1rem"]
+showWidgetBorder = true
+borderColor = "#314158"
+dataframeHeaderBackgroundColor = "#1d293d"

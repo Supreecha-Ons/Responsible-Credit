@@ -1,0 +1,24 @@
+{{- if .Values.gateway.enabled }}
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ include "responsible-credit-ai.dashboardName" . }}
+  labels:
+    {{- include "responsible-credit-ai.labels" . | nindent 4 }}
+    app.kubernetes.io/component: dashboard
+spec:
+  parentRefs:
+    - name: {{ .Values.gateway.parentRef.name }}
+      namespace: {{ .Values.gateway.parentRef.namespace }}
+      sectionName: {{ .Values.gateway.parentRef.sectionName }}
+  hostnames:
+    - {{ .Values.gateway.hosts.dashboard | quote }}
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: {{ include "responsible-credit-ai.dashboardName" . }}
+          port: {{ .Values.dashboard.service.port }}
+{{- end }}

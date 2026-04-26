@@ -1,0 +1,16 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.git/
+.github/
+logs/
+tmp/
+output/
+data/*.db
+data/*.db-*
+data/raw/*.zip
+assets/screenshots/
+.env
+.streamlit/secrets.toml

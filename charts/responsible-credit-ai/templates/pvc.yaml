@@ -1,0 +1,29 @@
+{{- if .Values.persistence.enabled }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "responsible-credit-ai.artifactsPvcName" . }}
+  labels:
+    {{- include "responsible-credit-ai.labels" . | nindent 4 }}
+    app.kubernetes.io/component: artifacts
+spec:
+  accessModes:
+    {{- toYaml .Values.persistence.artifacts.accessModes | nindent 4 }}
+  resources:
+    requests:
+      storage: {{ .Values.persistence.artifacts.size }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "responsible-credit-ai.dataPvcName" . }}
+  labels:
+    {{- include "responsible-credit-ai.labels" . | nindent 4 }}
+    app.kubernetes.io/component: data
+spec:
+  accessModes:
+    {{- toYaml .Values.persistence.data.accessModes | nindent 4 }}
+  resources:
+    requests:
+      storage: {{ .Values.persistence.data.size }}
+{{- end }}

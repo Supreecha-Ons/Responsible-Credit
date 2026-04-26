@@ -1,0 +1,19 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+ENV API_BASE_URL=http://api:8000
+ENV RESPONSIBLE_CREDIT_AI_ROOT=/app
+ENV PYTHONPATH=/app/src
+
+COPY requirements.txt pyproject.toml ./
+COPY src ./src
+COPY dashboard ./dashboard
+COPY docs ./docs
+COPY .streamlit ./.streamlit
+
+RUN pip install --no-cache-dir -r requirements.txt && pip install --no-cache-dir -e .
+
+EXPOSE 8501
+CMD ["sh", "-c", "streamlit run dashboard/app.py --server.address=0.0.0.0 --server.port=${PORT:-8501}"]

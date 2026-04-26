@@ -1,0 +1,6 @@
+apiVersion: v2
+name: responsible-credit-ai
+description: Local Kubernetes MLOps deployment for Responsible Credit AI.
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

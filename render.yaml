@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: responsible-credit-ai-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile.api
+    healthCheckPath: /health
+    envVars:
+      - key: RESPONSIBLE_CREDIT_AI_ROOT
+        value: /app
+
+  - type: web
+    name: responsible-credit-ai-dashboard
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile.dashboard
+    envVars:
+      - key: RESPONSIBLE_CREDIT_AI_ROOT
+        value: /app
+      - key: API_HOSTPORT
+        fromService:
+          type: web
+          name: responsible-credit-ai-api
+          property: hostport

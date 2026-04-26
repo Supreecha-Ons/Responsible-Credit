@@ -1,0 +1,26 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    ports:
+      - "8000:8000"
+    environment:
+      - RESPONSIBLE_CREDIT_AI_ROOT=/app
+    volumes:
+      - ./artifacts:/app/artifacts
+      - ./data:/app/data
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile.dashboard
+    depends_on:
+      - api
+    ports:
+      - "8501:8501"
+    environment:
+      - API_BASE_URL=http://api:8000
+      - RESPONSIBLE_CREDIT_AI_ROOT=/app
+    volumes:
+      - ./docs:/app/docs
